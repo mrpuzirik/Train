@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Train</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>Add Train</h1>
+</header>
+
+<div class="container">
+    <form th:if="${train.id == null}"
+          th:action="@{/admin/trains}"
+          method="post"
+          th:object="${train}">
+
+        <label>Train number</label>
+        <input th:field="*{trainNumber}" required>
+
+        <label>Status</label>
+        <select th:field="*{status}">
+            <option th:each="s : ${T(com.example.train.model.TrainStatus).values()}"
+                    th:value="${s}"
+                    th:text="${s}">
+            </option>
+        </select>
+
+        <button type="submit">Save</button>
+    </form>
+
+    <form th:unless="${train.id == null}"
+          th:action="@{/admin/trains/{id}(id=${train.id})}"
+          method="post"
+          th:object="${train}">
+
+        <label>Train number</label>
+        <input th:field="*{trainNumber}" required>
+
+        <label>Status</label>
+        <select th:field="*{status}">
+            <option th:each="s : ${T(com.example.train.model.TrainStatus).values()}"
+                    th:value="${s}"
+                    th:text="${s}">
+            </option>
+        </select>
+
+        <button type="submit">Save</button>
+    </form>
+
+    <a class="button" th:href="@{/admin/trains}">
+        ← Back to trains
+    </a>
+</div>
+
+</body>
+</html>

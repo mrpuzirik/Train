@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Train Details</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="main-header">
+    <h1 th:text="'Train ' + ${train.trainNumber}"></h1>
+    <nav class="nav-right">
+        <a class="button" th:href="@{/trains}">
+            Train schedule
+        </a>
+        <a class="button" th:href="@{/trains/station}">
+            Station schedule
+        </a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h3>Route</h3>
+
+    <table>
+        <tr>
+            <th>Station</th>
+            <th>Arrival</th>
+            <th>Departure</th>
+        </tr>
+
+        <tr th:each="stop : ${train.routeStops}">
+            <td th:text="${stop.stationName}"></td>
+
+            <td th:text="${stop.arrivalTime != null
+            ? #temporals.format(stop.arrivalTime, 'HH:mm')
+            : '-'}">
+            </td>
+
+            <td th:text="${stop.departureTime != null
+            ? #temporals.format(stop.departureTime, 'HH:mm')
+            : '-'}">
+            </td>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>

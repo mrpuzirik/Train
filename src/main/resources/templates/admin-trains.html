@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Trains</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>Admin panel</h1>
+</header>
+
+<div class="container">
+    <a class="button" th:href="@{/admin/trains/new}">
+        Add train
+    </a>
+
+    <table>
+        <tr>
+            <th>Train</th>
+            <th>Status</th>
+            <th></th>
+            <th></th>
+        </tr>
+
+        <tr th:each="train : ${trains}">
+            <td th:text="${train.trainNumber}"></td>
+            <td th:text="${train.status}"></td>
+            <td>
+                <a class="button"
+                   th:href="@{/admin/trains/{id}/edit(id=${train.id})}">
+                    Edit
+                </a>
+
+                <a class="button"
+                   th:href="@{/admin/trains/{id}/route(id=${train.id})}">
+                    Edit route
+                </a>
+
+                <form th:action="@{/admin/trains/{id}/delete(id=${train.id})}"
+                      method="post"
+                      style="display:inline;">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+</body>
+</html>

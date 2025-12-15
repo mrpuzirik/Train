@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Route</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header>
+    <h1 th:text="'Route for train ' + ${train.trainNumber}"></h1>
+</header>
+
+<div class="container">
+
+    <h3>Current route</h3>
+    <table>
+        <tr>
+            <th>Order</th>
+            <th>Station</th>
+            <th>Arrival</th>
+            <th>Departure</th>
+        </tr>
+
+        <tr th:each="s : ${train.routeStops}">
+            <td th:text="${s.stopOrder}"></td>
+            <td th:text="${s.stationName}"></td>
+            <td th:text="${s.arrivalTime != null ? #temporals.format(s.arrivalTime, 'HH:mm') : '-'}"></td>
+            <td th:text="${s.departureTime != null ? #temporals.format(s.departureTime, 'HH:mm') : '-'}"></td>
+        </tr>
+    </table>
+
+    <h3>Add station</h3>
+
+    <form th:action="@{/admin/trains/{id}/route(id=${train.id})}"
+          method="post"
+          th:object="${stop}">
+
+        <label>Station name</label>
+        <input th:field="*{stationName}" required>
+
+        <label>Order</label>
+        <input type="number" th:field="*{stopOrder}" required>
+
+        <label>Arrival time</label>
+        <input type="time" th:field="*{arrivalTime}">
+
+        <label>Departure time</label>
+        <input type="time" th:field="*{departureTime}">
+
+        <button type="submit">Add stop</button>
+    </form>
+
+    <form th:action="@{/admin/trains/{id}/route/clear(id=${train.id})}"
+          method="post">
+        <button type="submit">Clear route</button>
+    </form>
+
+    <a class="button" th:href="@{/admin/trains}">
+        ← Back to trains
+    </a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Station Schedule</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="main-header">
+    <h1 th:text="'Schedule for ' + ${station}"></h1>
+    <nav class="nav-right">
+        <a class="button" th:href="@{/trains}">
+            Train schedule
+        </a>
+        <a class="button" th:href="@{/trains/station}">
+            Station schedule
+        </a>
+    </nav>
+</header>
+
+<div class="container">
+    <table>
+        <tr>
+            <th>Train</th>
+            <th>Status</th>
+            <th>Arrival</th>
+            <th>Departure</th>
+        </tr>
+
+        <tr th:each="item : ${schedule}">
+            <td th:text="${item.trainNumber}"></td>
+            <td th:text="${item.status}" th:class="'status-' + ${item.status}"></td>
+            <td th:text="${item.arrivalTime != null ? item.arrivalTime : '-'}"></td>
+            <td th:text="${item.departureTime != null ? item.departureTime : '-'}"></td>
+        </tr>
+    </table>
+
+    <div th:if="${#lists.isEmpty(schedule)}" style="margin-top:12px;">
+        No trains found for this station.
+    </div>
+</div>
+
+</body>
+</html>

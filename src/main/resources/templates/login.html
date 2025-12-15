@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header>
+    <h1>Admin login</h1>
+</header>
+
+<div class="container">
+
+    <!-- ❗ ПОМИЛКА ЛОГІНУ -->
+    <div th:if="${param.error}"
+         style="color:red; margin-bottom:10px;">
+        Invalid username or password
+    </div>
+
+    <form method="post" action="/login">
+        <!-- якщо CSRF УВІМКНЕНИЙ -->
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <label>Username</label>
+        <input name="username">
+
+        <label>Password</label>
+        <input type="password" name="password">
+
+        <button type="submit">Login</button>
+    </form>
+
+    <a class="button" th:href="@{/trains}">
+        ← Back to trains
+    </a>
+
+</div>
+
+</body>
+</html>
