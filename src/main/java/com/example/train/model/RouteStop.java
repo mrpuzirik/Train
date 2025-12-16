@@ -12,6 +12,7 @@ import java.time.LocalTime;
 @Component
 @Scope("prototype")
 public class RouteStop {
+    private Long id;
     private String stationName;
     private LocalTime arrivalTime;
     private LocalTime departureTime;
