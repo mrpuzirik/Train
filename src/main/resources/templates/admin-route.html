@@ -6,8 +6,13 @@
 </head>
 <body>
 
-<header>
+<header class="main-header">
     <h1 th:text="'Route for train ' + ${train.trainNumber}"></h1>
+
+    <nav class="nav-right">
+        <a class="button" th:href="@{/trains}">Train schedule</a>
+        <a class="button" th:href="@{/trains/station}">Station schedule</a>
+    </nav>
 </header>
 
 <div class="container">
@@ -30,6 +35,10 @@
     </table>
 
     <h3>Add station</h3>
+
+    <div th:if="${error}" style="color:red; margin-bottom:10px;">
+        <span th:text="${error}"></span>
+    </div>
 
     <form th:action="@{/admin/trains/{id}/route(id=${train.id})}"
           method="post"

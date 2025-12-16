@@ -12,14 +12,12 @@
 
 <div class="container">
 
-    <!-- ❗ ПОМИЛКА ЛОГІНУ -->
     <div th:if="${param.error}"
          style="color:red; margin-bottom:10px;">
         Invalid username or password
     </div>
 
     <form method="post" action="/login">
-        <!-- якщо CSRF УВІМКНЕНИЙ -->
         <input type="hidden"
                th:name="${_csrf.parameterName}"
                th:value="${_csrf.token}">

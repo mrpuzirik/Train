@@ -65,7 +65,21 @@ public class TrainScheduleService {
     }
 
     public void addStop(Long trainId, RouteStop stop) {
+        if (stop.getStopOrder() <= 0) {
+            throw new IllegalArgumentException(
+                    "Stop order must be greater than 0"
+            );
+        }
+
         TrainSchedule train = getById(trainId);
+        int newOrder = stop.getStopOrder();
+
+        for (RouteStop existing : train.getRouteStops()) {
+            if (existing.getStopOrder() >= newOrder) {
+                existing.setStopOrder(existing.getStopOrder() + 1);
+            }
+        }
+
         train.getRouteStops().add(stop);
 
         train.getRouteStops().sort(

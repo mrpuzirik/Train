@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/trains")
 public class TrainController {
 
-    private final TrainScheduleService service;
+    private TrainScheduleService service;
 
     @Autowired
     public TrainController(TrainScheduleService service) {

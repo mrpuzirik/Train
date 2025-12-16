@@ -8,13 +8,10 @@
 
 <header class="main-header">
     <h1>Train Schedule</h1>
+
     <nav class="nav-right">
-        <a class="button" th:href="@{/trains}">
-            Train schedule
-        </a>
-        <a class="button" th:href="@{/trains/station}">
-            Station schedule
-        </a>
+        <a class="button" th:href="@{/trains}">Train schedule</a>
+        <a class="button" th:href="@{/trains/station}">Station schedule</a>
     </nav>
 </header>
 
@@ -30,8 +27,22 @@
 
         <tr th:each="train : ${trains}">
             <td th:text="${train.trainNumber}"></td>
-            <td th:text="${train.status}"
-                th:class="'status-' + ${train.status}"></td>
+
+            <td th:class="'status-' + ${train.status}">
+                <span th:switch="${train.status}">
+                    <span th:case="${T(com.example.train.model.TrainStatus).ON_TIME}">
+                        On time
+                    </span>
+                    <span th:case="${T(com.example.train.model.TrainStatus).DELAYED}">
+                        Delayed
+                    </span>
+                    <span th:case="${T(com.example.train.model.TrainStatus).CANCELLED}">
+                        Cancelled
+                    </span>
+                    <span th:case="*">Unknown</span>
+                </span>
+            </td>
+
             <td th:text="${train.departureTime != null
                     ? #temporals.format(train.departureTime, 'HH:mm')
                     : '-'}">
@@ -41,6 +52,7 @@
                     ? #temporals.format(train.arrivalTime, 'HH:mm')
                     : '-'}">
             </td>
+
             <td>
                 <a class="button"
                    th:href="@{/trains/{id}(id=${train.id})}">

@@ -24,15 +24,45 @@
         <tr>
             <th>Train</th>
             <th>Status</th>
-            <th>Arrival</th>
             <th>Departure</th>
+            <th>Arrival</th>
+            <th></th>
         </tr>
 
-        <tr th:each="item : ${schedule}">
-            <td th:text="${item.trainNumber}"></td>
-            <td th:text="${item.status}" th:class="'status-' + ${item.status}"></td>
-            <td th:text="${item.arrivalTime != null ? item.arrivalTime : '-'}"></td>
-            <td th:text="${item.departureTime != null ? item.departureTime : '-'}"></td>
+        <tr th:each="train : ${trains}">
+            <td th:text="${train.trainNumber}"></td>
+
+            <td th:class="'status-' + ${train.status}">
+                <span th:switch="${train.status}">
+                    <span th:case="${T(com.example.train.model.TrainStatus).ON_TIME}">
+                        On time
+                    </span>
+                    <span th:case="${T(com.example.train.model.TrainStatus).DELAYED}">
+                        Delayed
+                    </span>
+                    <span th:case="${T(com.example.train.model.TrainStatus).CANCELLED}">
+                        Cancelled
+                    </span>
+                    <span th:case="*">Unknown</span>
+                </span>
+            </td>
+
+            <td th:text="${train.departureTime != null
+                    ? #temporals.format(train.departureTime, 'HH:mm')
+                    : '-'}">
+            </td>
+
+            <td th:text="${train.arrivalTime != null
+                    ? #temporals.format(train.arrivalTime, 'HH:mm')
+                    : '-'}">
+            </td>
+
+            <td>
+                <a class="button"
+                   th:href="@{/trains/{id}(id=${train.id})}">
+                    View route
+                </a>
+            </td>
         </tr>
     </table>
 

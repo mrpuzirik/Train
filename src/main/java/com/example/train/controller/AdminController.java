@@ -61,9 +61,17 @@ public class AdminController {
 
     @PostMapping("/{id}/route")
     public String addStop(@PathVariable Long id,
-                          @ModelAttribute RouteStop stop) {
-        service.addStop(id, stop);
-        return "redirect:/admin/trains/" + id + "/route";
+                          @ModelAttribute RouteStop stop,
+                          Model model) {
+        try {
+            service.addStop(id, stop);
+            return "redirect:/admin/trains/" + id + "/route";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("train", service.getById(id));
+            model.addAttribute("stop", stop);
+            model.addAttribute("error", ex.getMessage());
+            return "admin-route";
+        }
     }
 
     @PostMapping("/{id}/route/clear")
