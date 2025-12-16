@@ -4,12 +4,11 @@ import com.example.train.model.RouteStop;
 import com.example.train.model.StationScheduleItem;
 import com.example.train.model.TrainSchedule;
 import com.example.train.model.TrainStatus;
-import com.example.train.repository.jdbc.RouteStopDao;
-import com.example.train.repository.jdbc.StationScheduleJdbcClientDao;
-import com.example.train.repository.jdbc.TrainScheduleDao;
+import com.example.train.repository.jpa.RouteStopRepository;
+import com.example.train.repository.jpa.TrainScheduleRepository;
 import com.example.train.service.TrainService;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,80 +16,82 @@ import java.util.Optional;
 @Service
 public class TrainServiceImpl implements TrainService {
 
-    private final TrainScheduleDao trainDao;
-    private final RouteStopDao routeDao;
-    private final StationScheduleJdbcClientDao stationDao;
+    private final TrainScheduleRepository trainRepository;
+    private final RouteStopRepository routeStopRepository;
+    private final TrainScheduleRepository trainScheduleRepository;
 
     public TrainServiceImpl(
-            TrainScheduleDao trainDao,
-            RouteStopDao routeDao,
-            StationScheduleJdbcClientDao stationDao
-    ) {
-        this.trainDao = trainDao;
-        this.routeDao = routeDao;
-        this.stationDao = stationDao;
+            TrainScheduleRepository trainRepository,
+            RouteStopRepository routeStopRepository,
+            TrainScheduleRepository trainScheduleRepository) {
+        this.trainRepository = trainRepository;
+        this.routeStopRepository = routeStopRepository;
+        this.trainScheduleRepository = trainScheduleRepository;
     }
 
     @Override
     public Long createTrain(TrainSchedule train) {
-        return trainDao.create(train);
+        return trainRepository.save(train).getId();
     }
 
     @Override
     public Optional<TrainSchedule> getTrain(Long id) {
-        return trainDao.findById(id);
+        return trainRepository.findById(id);
     }
 
     @Override
     public void updateTrain(TrainSchedule train) {
-        trainDao.update(train);
+        trainRepository.save(train);
     }
 
     @Override
     public void deleteTrain(Long id) {
-        routeDao.deleteByTrainId(id);
-        trainDao.delete(id);
+        trainRepository.deleteById(id);
     }
 
     @Override
-    public List<TrainSchedule> getTrainsPage(int page, int size) {
-        validatePaging(page, size);
-        return trainDao.findPage(page, size);
-    }
-
-    @Override
-    public List<TrainSchedule> getTrainsByStatusPaged(
-            TrainStatus status,
-            int page,
-            int size
-    ) {
-        validatePaging(page, size);
-        return trainDao.findByStatusPage(status, page, size);
+    public List<TrainSchedule> getTrainsByStatus(TrainStatus status) {
+        return trainRepository.findByStatus(status);
     }
 
     @Override
     @Transactional
-    public Long createTrainWithRoute(TrainSchedule train, List<RouteStop> stops) {
-        Long trainId = trainDao.create(train);
+    public Long createTrainWithRoute(
+            TrainSchedule train,
+            List<RouteStop> stops
+    ) {
         for (RouteStop stop : stops) {
-            routeDao.create(trainId, stop);
+            stop.setTrain(train);
+            train.getRouteStops().add(stop);
         }
-        return trainId;
+        return trainRepository.save(train).getId();
     }
 
     @Override
     public List<RouteStop> getRoute(Long trainId) {
-        return routeDao.findByTrainId(trainId);
+        return routeStopRepository.findByTrainId(trainId);
     }
 
     @Override
-    public List<StationScheduleItem> getStationSchedule(String station) {
-        return stationDao.findByStation(station);
+    public List<TrainSchedule> getAllTrains() {
+        return (List<TrainSchedule>) trainScheduleRepository.findAll();
     }
 
-    private void validatePaging(int page, int size) {
-        if (page < 0 || size <= 0 || size > 100) {
-            throw new IllegalArgumentException("Invalid pagination parameters");
+    @Override
+    @Transactional
+    public List<StationScheduleItem> getStationSchedule(String station) {
+        if (station == null || station.isBlank()) {
+            throw new IllegalArgumentException("Station name is required");
         }
+
+        return routeStopRepository.findByStationName(station)
+                .stream()
+                .map(stop -> new StationScheduleItem(
+                        stop.getTrain().getTrainNumber(),
+                        stop.getTrain().getStatus(),
+                        stop.getArrivalTime(),
+                        stop.getDepartureTime()
+                ))
+                .toList();
     }
 }

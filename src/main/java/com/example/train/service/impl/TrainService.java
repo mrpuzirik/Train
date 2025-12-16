@@ -18,15 +18,11 @@ public interface TrainService {
 
     void deleteTrain(Long id);
 
-    List<TrainSchedule> getTrainsPage(int page, int size);
-
-    List<TrainSchedule> getTrainsByStatusPaged(
-            TrainStatus status,
-            int page,
-            int size
-    );
+    List<TrainSchedule> getTrainsByStatus(TrainStatus status);
 
     Long createTrainWithRoute(TrainSchedule train, List<RouteStop> stops);
+
+    List<TrainSchedule> getAllTrains();
 
     List<RouteStop> getRoute(Long trainId);
 

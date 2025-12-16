@@ -24,6 +24,7 @@ public class TrainRestController {
         this.service = service;
     }
 
+
     @Operation(
             summary = "Create train",
             description = "Creates a new train without route"
@@ -44,72 +45,41 @@ public class TrainRestController {
             description = "Creates a new train together with its route stops in a single transaction"
     )
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Train with route successfully created"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid request body or route data"
-            ),
-            @ApiResponse(
-                    responseCode = "500",
-                    description = "Internal server error"
-            )
+            @ApiResponse(responseCode = "201", description = "Train with route successfully created"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body or route data"),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping("/with-route")
     public ResponseEntity<Long> createWithRoute(
-            @Parameter(
-                    description = "Train data with route stops",
-                    required = true
-            )
+            @Parameter(description = "Train data with route stops", required = true)
             @RequestBody @Valid TrainWithRouteRequest request
     ) {
         Long id = service.createTrainWithRoute(
                 request.getTrain(),
                 request.getStops()
         );
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(id);
     }
 
 
     @Operation(
             summary = "Get trains",
-            description = "Returns trains with optional filtering by status and pagination"
+            description = "Returns all trains or filters them by status"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Success"),
-            @ApiResponse(responseCode = "400", description = "Invalid parameters")
+            @ApiResponse(responseCode = "400", description = "Invalid status value")
     })
     @GetMapping
     public ResponseEntity<List<TrainSchedule>> getAll(
             @Parameter(description = "Train status for filtering")
-            @RequestParam(required = false) TrainStatus status,
-
-            @Parameter(description = "Page number", example = "0")
-            @RequestParam(defaultValue = "0") int page,
-
-            @Parameter(description = "Page size", example = "10")
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(required = false) TrainStatus status
     ) {
-        if (page < 0 || size <= 0) {
-            return ResponseEntity.badRequest().build();
-        }
-
         if (status != null) {
-            return ResponseEntity.ok(
-                    service.getTrainsByStatusPaged(status, page, size)
-            );
+            return ResponseEntity.ok(service.getTrainsByStatus(status));
         }
-
-        return ResponseEntity.ok(
-                service.getTrainsPage(page, size)
-        );
+        return ResponseEntity.ok(service.getAllTrains());
     }
-
 
     @Operation(
             summary = "Get train by id",
@@ -126,6 +96,36 @@ public class TrainRestController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @Operation(
+            summary = "Get train route",
+            description = "Returns all route stops for a specific train by its identifier"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Route successfully returned"),
+            @ApiResponse(responseCode = "404", description = "Train not found"),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @GetMapping("/{id}/route")
+    public ResponseEntity<List<RouteStop>> route(
+            @Parameter(description = "Train identifier", example = "1")
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(service.getRoute(id));
+    }
+
+    @Operation(
+            summary = "Station schedule",
+            description = "Returns schedule of all trains for the given station"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Station schedule returned"),
+            @ApiResponse(responseCode = "400", description = "Missing or invalid station name"),
+            @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    @GetMapping("/station")
+    public List<StationScheduleItem> getStationSchedule(@RequestParam String name) {
+        return service.getStationSchedule(name);
+    }
 
     @Operation(
             summary = "Update train",
@@ -150,13 +150,11 @@ public class TrainRestController {
 
     @Operation(
             summary = "Patch train",
-            description = "Partially updates train status (RFC 7386)"
+            description = "Partially updates train status"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Updated"),
-            @ApiResponse(responseCode = "400", description = "Invalid patch"),
-            @ApiResponse(responseCode = "404", description = "Not found"),
-            @ApiResponse(responseCode = "415", description = "Unsupported Media Type")
+            @ApiResponse(responseCode = "404", description = "Not found")
     })
     @PatchMapping(
             value = "/{id}",
@@ -199,44 +197,4 @@ public class TrainRestController {
         service.deleteTrain(id);
         return ResponseEntity.noContent().build();
     }
-
-
-    @Operation(
-            summary = "Get train route",
-            description = "Returns all route stops for a specific train by its identifier"
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Route successfully returned"),
-            @ApiResponse(responseCode = "404", description = "Train not found"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    @GetMapping("/{id}/route")
-    public ResponseEntity<List<RouteStop>> route(
-            @Parameter(description = "Train identifier", example = "1")
-            @PathVariable Long id
-    ) {
-        return ResponseEntity.ok(service.getRoute(id));
-    }
-
-    @Operation(
-            summary = "Station schedule",
-            description = "Returns schedule of all trains for the given station"
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Station schedule returned"),
-            @ApiResponse(responseCode = "400", description = "Missing or invalid station name"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    @GetMapping("/station")
-    public ResponseEntity<List<StationScheduleItem>> station(
-            @Parameter(
-                    description = "Station name",
-                    example = "Kyiv",
-                    required = true
-            )
-            @RequestParam String name
-    ) {
-        return ResponseEntity.ok(service.getStationSchedule(name));
-    }
-
 }
